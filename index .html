@@ -1,0 +1,569 @@
+ <!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Calculadora Profissional | Executiva</title>
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        user-select: none; /* Evita seleção indesejada de texto nos botões */
+    }
+
+    body {
+        background: linear-gradient(145deg, #0a0e1a 0%, #101624 100%);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        font-family: 'Segoe UI', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+        padding: 20px;
+    }
+
+    /* Container principal com efeito glassmorphism e borda sutil */
+    .calculadora {
+        background: rgba(22, 28, 46, 0.85);
+        backdrop-filter: blur(8px);
+        border-radius: 42px;
+        padding: 24px 22px 28px 22px;
+        box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+        width: 360px;
+        transition: all 0.2s ease;
+        border: 1px solid rgba(72, 187, 255, 0.2);
+    }
+
+    /* Header com relógio e info adicional */
+    .cabecalho {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 16px;
+        padding: 0 6px;
+    }
+
+    .relogio {
+        background: #0b0e16;
+        color: #3effd7;
+        font-size: 1.85rem;
+        font-weight: 500;
+        padding: 8px 16px;
+        border-radius: 34px;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        letter-spacing: 2px;
+        box-shadow: inset 0 2px 5px #00000030, 0 3px 8px rgba(0,0,0,0.2);
+        backdrop-filter: blur(4px);
+    }
+
+    .status {
+        font-size: 0.75rem;
+        background: #1e243b;
+        padding: 6px 12px;
+        border-radius: 40px;
+        color: #8d9eff;
+        font-weight: 500;
+    }
+
+    /* Display Principal */
+    .display {
+        background: #070b12;
+        color: #eef5ff;
+        font-size: 2.8rem;
+        font-weight: 500;
+        padding: 20px 18px;
+        border-radius: 32px;
+        text-align: right;
+        margin-bottom: 28px;
+        font-family: 'JetBrains Mono', 'Courier New', monospace;
+        word-break: break-word;
+        word-wrap: break-word;
+        min-height: 110px;
+        letter-spacing: 1px;
+        box-shadow: inset 0 4px 12px #00000055, 0 1px 0 #2c3550;
+        border: 1px solid #2b3455;
+        transition: 0.1s linear;
+    }
+
+    /* grid de botões aprimorado */
+    .botoes {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+    }
+
+    button {
+        padding: 18px 0;
+        font-size: 1.35rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 30px;
+        cursor: pointer;
+        background: #1f253f;
+        color: #f0f3ff;
+        transition: 0.12s linear;
+        box-shadow: 0 5px 0 #0b0f1a;
+        font-family: inherit;
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    button:active {
+        transform: translateY(2px);
+        box-shadow: 0 2px 0 #0b0f1a;
+    }
+
+    /* Estilos específicos */
+    .operador {
+        background: #e68a2e;
+        box-shadow: 0 5px 0 #9b4f12;
+        color: white;
+        font-size: 1.6rem;
+    }
+
+    .igual {
+        background: #1f8a5c;
+        box-shadow: 0 5px 0 #0f543a;
+        grid-column: span 1;
+        font-size: 1.6rem;
+    }
+
+    .limpar {
+        background: #bc4e2c;
+        box-shadow: 0 5px 0 #722e16;
+        color: white;
+    }
+
+    .apagar {
+        background: #3a405e;
+        box-shadow: 0 5px 0 #1e2238;
+        font-size: 1.4rem;
+    }
+
+    .numero {
+        background: #2d3457;
+        box-shadow: 0 5px 0 #171c30;
+        font-weight: 600;
+    }
+
+    .zero {
+        grid-column: span 1;
+    }
+
+    /* Botão resultado especial fundido */
+    .btn-resultado {
+        background: #1f8a5c;
+        box-shadow: 0 5px 0 #0f543a;
+    }
+
+    button:hover {
+        filter: brightness(1.08);
+    }
+
+    /* Responsivo - mobile */
+    @media (max-width: 420px) {
+        .calculadora {
+            width: 100%;
+            padding: 18px;
+        }
+        .display {
+            font-size: 2.2rem;
+            padding: 16px;
+        }
+        button {
+            padding: 14px 0;
+            font-size: 1.2rem;
+        }
+        .relogio {
+            font-size: 1.4rem;
+            padding: 5px 12px;
+        }
+    }
+
+    /* Animações pequenas */
+    @keyframes pulse {
+        0% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    .calculo-erro {
+        animation: shake 0.2s ease-in-out 0s 2;
+        color: #ff8866;
+    }
+    @keyframes shake {
+        0%,100%{ transform: translateX(0); }
+        25%{ transform: translateX(-4px);}
+        75%{ transform: translateX(4px);}
+    }
+</style>
+</head>
+<body>
+
+<div class="calculadora">
+    <div class="cabecalho">
+        <div class="relogio" id="relogio">--:--:--</div>
+        <div class="status" id="status">STANDARD</div>
+    </div>
+
+    <div class="display" id="display">0</div>
+
+    <div class="botoes">
+        <button class="limpar" id="btnClear" aria-label="Limpar tudo">AC</button>
+        <button class="apagar" id="btnBackspace" aria-label="Apagar">⌫</button>
+        <button class="operador" id="btnDiv" aria-label="Divisão">÷</button>
+        <button class="operador" id="btnMult" aria-label="Multiplicação">×</button>
+
+        <button class="numero" data-num="7">7</button>
+        <button class="numero" data-num="8">8</button>
+        <button class="numero" data-num="9">9</button>
+        <button class="operador" id="btnSub" aria-label="Subtração">−</button>
+
+        <button class="numero" data-num="4">4</button>
+        <button class="numero" data-num="5">5</button>
+        <button class="numero" data-num="6">6</button>
+        <button class="operador" id="btnAdd" aria-label="Adição">+</button>
+
+        <button class="numero" data-num="1">1</button>
+        <button class="numero" data-num="2">2</button>
+        <button class="numero" data-num="3">3</button>
+        <button class="igual" id="btnEqual" aria-label="Calcular">=</button>
+
+        <button class="numero zero" data-num="0">0</button>
+        <button class="numero" data-num=".">.</button>
+        <button class="btn-resultado" id="btnResultLong" aria-label="Resultado Executar">ENTER</button>
+    </div>
+</div>
+
+<script>
+    // ======================== ELEMENTOS ==========================
+    const displayEl = document.getElementById('display');
+    const statusEl = document.getElementById('status');
+
+    // ======================== ESTADO INTELIGENTE =================
+    let currentExpression = "";      // expressão atual para cálculo (formato matemático)
+    let lastResult = null;            // último resultado obtido
+    let lastOperator = false;         // controle para evitar operadores consecutivos
+    let waitingForOperand = false;    // flag após calcular resultado, aguarda operador ou novo número
+    let displayNeedsReset = false;    // depois de '=' devemos substituir ao digitar número
+    let errorFlag = false;
+
+    // Inicialização
+    function initDisplay(value = "0") {
+        displayEl.innerText = value;
+        if (value !== "0" && value !== "Erro") currentExpression = value;
+        else if (value === "Erro") currentExpression = "";
+        else currentExpression = (value === "0") ? "" : value;
+        errorFlag = (value === "Erro");
+    }
+
+    // Atualiza o display principal de forma sincronizada com a lógica
+    function updateDisplayFromExpression() {
+        if (!currentExpression || currentExpression === "") {
+            displayEl.innerText = "0";
+        } else {
+            // Garante substituição legível: trocar * por × e / por ÷ (apenas visual)
+            let visualExpr = currentExpression.replace(/\*/g, '×').replace(/\//g, '÷');
+            displayEl.innerText = visualExpr;
+        }
+        displayNeedsReset = false;
+    }
+
+    function setExpression(value, updateDisplay = true) {
+        currentExpression = value;
+        if (updateDisplay) {
+            if (currentExpression === "") displayEl.innerText = "0";
+            else {
+                let visualExpr = currentExpression.replace(/\*/g, '×').replace(/\//g, '÷');
+                displayEl.innerText = visualExpr;
+            }
+        }
+        errorFlag = false;
+        waitingForOperand = false;
+        displayNeedsReset = false;
+    }
+
+    // Adiciona número ou decimal com lógica profissional
+    function adicionarNumeroOuPonto(valor) {
+        if (errorFlag) {
+            limparCompleto();
+        }
+
+        // Se após resultado e usuário digitar um número, recomeça expressão
+        if (waitingForOperand || displayNeedsReset) {
+            if (valor === '.') {
+                currentExpression = "0.";
+            } else {
+                currentExpression = valor;
+            }
+            waitingForOperand = false;
+            displayNeedsReset = false;
+            updateDisplayFromExpression();
+            return;
+        }
+
+        // Previne múltiplos zeros à esquerda
+        if (currentExpression === "0" && valor !== '.') {
+            currentExpression = valor;
+            updateDisplayFromExpression();
+            return;
+        }
+
+        // Controle do ponto decimal: não permitir pontos repetidos no último número
+        if (valor === '.') {
+            // Obtém o último token (número ou expressão)
+            let partes = currentExpression.split(/([+\-*/])/);
+            let ultimoTermo = partes[partes.length - 1];
+            if (ultimoTermo && ultimoTermo.includes('.')) {
+                return; // já tem ponto decimal nesse número
+            }
+            if (ultimoTermo === "" || ultimoTermo === undefined) {
+                currentExpression += "0.";
+                updateDisplayFromExpression();
+                return;
+            }
+        }
+
+        currentExpression += valor;
+        updateDisplayFromExpression();
+    }
+
+    // Adicionar operador matemático com validação robusta
+    function adicionarOperador(operador) {
+        if (errorFlag) {
+            limparCompleto();
+        }
+
+        // Se após um resultado, e clicar operador, usamos o último resultado na expressão
+        if (waitingForOperand && lastResult !== null) {
+            currentExpression = lastResult.toString();
+            waitingForOperand = false;
+            displayNeedsReset = false;
+        }
+
+        if (currentExpression === "" && operador === '-') {
+            // suporte para números negativos no início
+            currentExpression = "-";
+            updateDisplayFromExpression();
+            return;
+        }
+
+        if (currentExpression === "" || currentExpression === "0") {
+            if (operador === '-') {
+                currentExpression = "-";
+                updateDisplayFromExpression();
+            }
+            return;
+        }
+
+        // Obtém último caractere da expressão
+        const lastChar = currentExpression.slice(-1);
+        const operadoresMap = ['+', '-', '*', '/'];
+        // Se o último caractere já é operador, substitui pelo novo operador (exceto se for '-' negativo)
+        if (operadoresMap.includes(lastChar)) {
+            // substitui o último operador
+            if (lastChar === '-' && currentExpression.length > 1 && /[+\-*/]/.test(currentExpression[currentExpression.length-2])) {
+                // Caso especial: após operador, o menos unário -> permite
+                if (operador !== '-') {
+                    currentExpression = currentExpression.slice(0, -1) + operador;
+                } else {
+                    return;
+                }
+            } else {
+                currentExpression = currentExpression.slice(0, -1) + operador;
+            }
+            updateDisplayFromExpression();
+            return;
+        }
+
+        currentExpression += operador;
+        updateDisplayFromExpression();
+        lastOperator = true;
+    }
+
+    // Função calcular segura (sem eval puro sem sanitização)
+    function calcularExpressaoSegura(expr) {
+        // substitui operadores visuais por javascript
+        let calcExpr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+        // Valida caracteres permitidos: números, operadores básicos, ponto, parênteses não permitidos por segurança
+        if (!/^[\d\-+*/.*\s]+$/.test(calcExpr)) {
+            throw new Error("Expressão inválida");
+        }
+        // Evita divisão por zero em tempo de avaliação (pode ocorrer runtime)
+        // tratamento de divisão por zero personalizado
+        // eval com Function é mais seguro que eval direto? Usamos Function para contexto restrito
+        const fn = new Function('return (' + calcExpr + ')');
+        let resultado = fn();
+        if (isNaN(resultado) || !isFinite(resultado)) {
+            throw new Error("Resultado indefinido");
+        }
+        // Arredondamento para 8 decimais, evitando floats enormes
+        return parseFloat(resultado.toFixed(8));
+    }
+
+    function calcularResultado() {
+        if (errorFlag) {
+            limparCompleto();
+            return;
+        }
+        if (currentExpression === "" || currentExpression === "0") {
+            return;
+        }
+        // Evita terminar com operador
+        const lastChar = currentExpression.slice(-1);
+        if (['+', '-', '*', '/'].includes(lastChar)) {
+            // Remove operador final
+            currentExpression = currentExpression.slice(0, -1);
+            if (currentExpression === "") {
+                displayEl.innerText = "0";
+                currentExpression = "";
+                return;
+            }
+        }
+        try {
+            let exprCalc = currentExpression;
+            let resultado = calcularExpressaoSegura(exprCalc);
+            lastResult = resultado;
+            // Formata resultado sem notação científica excessiva
+            let resultadoFormatado = resultado % 1 === 0 ? resultado.toString() : parseFloat(resultado.toFixed(8)).toString();
+            setExpression(resultadoFormatado, true);
+            waitingForOperand = true;   // Próximo número reinicia expressão
+            displayNeedsReset = true;
+            statusEl.innerText = "RESULT";
+            setTimeout(() => { if (statusEl.innerText === "RESULT") statusEl.innerText = "STANDARD"; }, 900);
+        } catch (e) {
+            displayEl.innerText = "Erro";
+            statusEl.innerText = "ERROR";
+            currentExpression = "";
+            errorFlag = true;
+            waitingForOperand = true;
+            setTimeout(() => {
+                if (statusEl.innerText === "ERROR") statusEl.innerText = "STANDARD";
+            }, 1200);
+        }
+    }
+
+    function limparCompleto() {
+        currentExpression = "";
+        setExpression("", true);
+        displayEl.innerText = "0";
+        waitingForOperand = false;
+        errorFlag = false;
+        lastResult = null;
+        displayNeedsReset = false;
+        statusEl.innerText = "STANDARD";
+    }
+
+    function apagarUltimo() {
+        if (errorFlag) {
+            limparCompleto();
+            return;
+        }
+        if (waitingForOperand) {
+            // após resultado, apagar reseta
+            limparCompleto();
+            return;
+        }
+        if (currentExpression.length > 0) {
+            currentExpression = currentExpression.slice(0, -1);
+            if (currentExpression === "") {
+                displayEl.innerText = "0";
+                currentExpression = "";
+            } else {
+                updateDisplayFromExpression();
+            }
+        } else {
+            displayEl.innerText = "0";
+        }
+        displayNeedsReset = false;
+    }
+
+    // ======================== RELÓGIO DIGITAL PROFISSIONAL =================
+    function atualizarRelogio() {
+        const agora = new Date();
+        const horas = String(agora.getHours()).padStart(2, '0');
+        const minutos = String(agora.getMinutes()).padStart(2, '0');
+        const segundos = String(agora.getSeconds()).padStart(2, '0');
+        const relogioEl = document.getElementById('relogio');
+        if (relogioEl) relogioEl.innerText = `${horas}:${minutos}:${segundos}`;
+    }
+    setInterval(atualizarRelogio, 1000);
+    atualizarRelogio();
+
+    // ========== Mapeamento e eventos (DOM + TECLADO) ==========
+    function setupEventos() {
+        // Botões numéricos e ponto
+        document.querySelectorAll('.numero').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                let valor = btn.getAttribute('data-num');
+                if (valor) adicionarNumeroOuPonto(valor);
+            });
+        });
+
+        document.getElementById('btnClear')?.addEventListener('click', () => limparCompleto());
+        document.getElementById('btnBackspace')?.addEventListener('click', () => apagarUltimo());
+        document.getElementById('btnDiv')?.addEventListener('click', () => adicionarOperador('/'));
+        document.getElementById('btnMult')?.addEventListener('click', () => adicionarOperador('*'));
+        document.getElementById('btnSub')?.addEventListener('click', () => adicionarOperador('-'));
+        document.getElementById('btnAdd')?.addEventListener('click', () => adicionarOperador('+'));
+        document.getElementById('btnEqual')?.addEventListener('click', () => calcularResultado());
+        document.getElementById('btnResultLong')?.addEventListener('click', () => calcularResultado());
+    }
+
+    // suporte ao teclado numérico e operações
+    function suporteTeclado(event) {
+        const tecla = event.key;
+        // Números e ponto
+        if (/[0-9]/.test(tecla)) {
+            event.preventDefault();
+            adicionarNumeroOuPonto(tecla);
+        }
+        else if (tecla === '.') {
+            event.preventDefault();
+            adicionarNumeroOuPonto('.');
+        }
+        else if (tecla === '+' || tecla === '+') {
+            event.preventDefault();
+            adicionarOperador('+');
+        }
+        else if (tecla === '-') {
+            event.preventDefault();
+            adicionarOperador('-');
+        }
+        else if (tecla === '*') {
+            event.preventDefault();
+            adicionarOperador('*');
+        }
+        else if (tecla === '/' || tecla === '÷') {
+            event.preventDefault();
+            adicionarOperador('/');
+        }
+        else if (tecla === 'Enter' || tecla === '=') {
+            event.preventDefault();
+            calcularResultado();
+        }
+        else if (tecla === 'Backspace') {
+            event.preventDefault();
+            apagarUltimo();
+        }
+        else if (tecla === 'Escape' || tecla === 'c' || tecla === 'C') {
+            event.preventDefault();
+            limparCompleto();
+        }
+    }
+
+    // Inicialização completa
+    function init() {
+        setupEventos();
+        window.addEventListener('keydown', suporteTeclado);
+        limparCompleto();
+        // Ajuste no display inicial
+        displayEl.innerText = "0";
+        currentExpression = "";
+    }
+
+    init();
+</script>
+</body>
+</html>
